@@ -33,6 +33,16 @@ conn_string = os.getenv("DATABASE_URL")
 
 try:
     with psycopg.connect(conn_string) as conn:
+        print("Deleting old course times...")
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                TRUNCATE TABLE course_time;           
+            """)
+except Exception as e:
+    print(f"An error occurred while truncating course_time: {e}")
+
+try:
+    with psycopg.connect(conn_string) as conn:
         print("We connected to the database baby")
         print("-------------------------------")
         with conn.cursor() as cursor:
@@ -55,9 +65,7 @@ try:
 
                 # Then finally insert course time
                 # First drop rows
-                cursor.execute("""
-                    TRUNCATE TABLE course_time;           
-                """)
+                
 
                 for day in row[0]:
                     cursor.execute("""
