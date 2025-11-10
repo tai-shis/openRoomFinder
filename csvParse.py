@@ -33,16 +33,6 @@ conn_string = os.getenv("DATABASE_URL")
 
 try:
     with psycopg.connect(conn_string) as conn:
-        print("Deleting old course times...")
-        with conn.cursor() as cursor:
-            cursor.execute("""
-                TRUNCATE TABLE course_time;           
-            """)
-except Exception as e:
-    print(f"An error occurred while truncating course_time: {e}")
-
-try:
-    with psycopg.connect(conn_string) as conn:
         print("We connected to the database baby")
         print("-------------------------------")
         with conn.cursor() as cursor:
@@ -68,20 +58,23 @@ try:
                 
 
                 for day in row[0]:
+                    id = f"{day}_{row[1][0]}_{row[2]}_{row[7]}"
                     cursor.execute("""
                         INSERT INTO
-                            course_time (start_time, end_time, day, room_id, course_id, instructor)
-                        VALUES (%s::time, %s::time, %s, %s, %s, %s);
-                    """, (row[1][0], row[1][1], day.lower(), row[2], row[7], row[6]))
-                    
+                            course_time (id, start_time, end_time, day, room_id, course_id, instructor)
+                        VALUES (%s, %s::time, %s::time, %s, %s, %s, %s)
+                        ON CONFLICT (id) DO NOTHING;
+                    """, (id, row[1][0], row[1][1], day.lower(), row[2], row[7], row[6]))
+
+                    print("\033[K\033[F", end="")
+                    print("\033[K\033[F", end="")
+                    print("\033[K\033[F", end="")
+                    print("\033[K\033[F", end="")
                     print(f"Inserting row:")
                     print(f"{day}, {row[1][0]}-{row[1][1]}, {row[2]}, {row[7]}, {row[6]}")
                     print(f"-------------------------------")
-                    print(f"{i}/{len(raw)} Inserted")
-                    print("\033[K\033[F", end="")
-                    print("\033[K\033[F", end="")
-                    print("\033[K\033[F", end="")
-                    print("\033[K\033[F", end="")
+                    print(f"{i+1}/{len(raw)} Inserted")
+                    
                 
 
 except Exception as e:
