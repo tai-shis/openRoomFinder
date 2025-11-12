@@ -1,0 +1,44 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model course {
+  id          Int           @id
+  prefix      String        @db.VarChar(8)
+  number      String        @db.VarChar(8)
+  name        String?       @db.VarChar(255)
+  course_time course_time[]
+}
+
+model course_time {
+  id         String   @id @db.VarChar(255)
+  start_time DateTime @db.Time(0)
+  end_time   DateTime @db.Time(0)
+  day        day
+  room_id    String   @db.VarChar(8)
+  course_id  Int
+  instructor String?  @db.VarChar(255)
+  course     course   @relation(fields: [course_id], references: [id], onDelete: Cascade, map: "fk_course_id")
+  room       room     @relation(fields: [room_id], references: [id], onDelete: Cascade, map: "fk_room_id")
+}
+
+model room {
+  id          String        @id @db.VarChar(8)
+  wing        String        @db.VarChar(8)
+  course_time course_time[]
+}
+
+enum day {
+  monday
+  tuesday
+  wednesday
+  thursday
+  friday
+  saturday
+  sunday
+}
