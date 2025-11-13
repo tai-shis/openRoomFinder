@@ -21,4 +21,4 @@ const db = global.prisma || new PrismaClient({ adapter });
 
 if (process.env.NODE_ENV === 'development') global.prisma = db;
 
-export default db;
+export { db };
